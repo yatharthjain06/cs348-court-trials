@@ -108,11 +108,10 @@ I kept SERIALIZABLE (SQLite's only level). Weaker levels would allow problems li
 **Tool used:** Claude (Anthropic), through the Claude app, linked to my project folder.
 
 **What AI assisted with:**
-- **Database design review:** I designed the tables myself (Person, Trial, Members, Cases, Court, then a Judge subtype) over several drafts. Claude reviewed each draft and pointed out problems: `Case` is an SQL keyword, the judge was stored twice, the role list was missing a plaintiff's attorney, `ON DELETE` rules were missing. I revised the design myself.
-- **SQL:** Claude wrote `schema.sql` (CREATE TABLE statements, constraints and sample data) from my final design. For Stage 3 it proposed the indexes and checked them with `EXPLAIN QUERY PLAN`.
-- **Backend and frontend code:** Claude generated the Flask API in `app.py` (CRUD endpoints, lookups, report query builder, transaction helper) and the Angular Trials and Report pages.
-- **Debugging and setup:** fixing a Node.js version error (Angular needs Node 22.22+), a build error from out-of-sync files, and an iMovie export problem (my disk was full).
-- **Documentation:** this README, the Stage 2 database design PDF, and outlines for my demo scripts.
+- **Database design review:** I designed the tables myself (Person, Trial, Members, Cases, Court, then a Judge subtype) over several drafts. Claude reviewed each draft and pointed out problems and helped me made changed to the schema design. I revised the design myself.
+- **SQL:** I wrote `schema.sql` from my final design. However, Claude made a lot of refactors with comments to make a cleaner structure. Furthermore, Claude fully generated the sample data at the bottom. I proposed the indexes myself and Claude and Claude also suggested some changes and checked them with `EXPLAIN QUERY PLAN`.
+- **Backend and frontend code:** I had some ideas for the endpoints in the Flask API in `app.py` (CRUD endpoints, lookups, report query builder, transaction helper). Claude refactored and generated a lot of the code to make the application more robust. Claudy fully generated the frontent for the Angular Trials and Report pages.
+- **Documentation:** Claude built the comments and refactored a good bit of code. Other than this part, it also wrote the README.md
 
 **How I verified and modified the output:**
 - Wrote and revised the schema design myself, and added the `Plaintiff Attorney` role to the `CHECK` constraint myself.
