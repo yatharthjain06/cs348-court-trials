@@ -143,11 +143,6 @@ CREATE INDEX idx_members_trial_role ON Members(trial_id, role);
 -- its second column.
 CREATE INDEX idx_members_person ON Members(person_id);
 
--- Not indexed on purpose:
---   Trial.outcome  - only 5 possible values, an index would barely narrow it.
---   Trial.description - searched with LIKE '%text%'; a leading % can't use
---                       a B-tree index.
-
 -- =====================================================================
 -- SAMPLE DATA (AI-Generated)
 -- =====================================================================
