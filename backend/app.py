@@ -18,17 +18,20 @@ import os
 import sqlite3
 from contextlib import contextmanager
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, request, send_from_directory
 from flask_cors import CORS
 
-DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "court.db")
+HERE = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(HERE, "court.db")
+# Built Angular app (only used when deployed; see deploy/README).
+STATIC_DIR = os.path.join(HERE, "static")
 
 # Allowed values - these mirror the CHECK constraints in schema.sql.
 ROLES = ["Prosecutor", "Defense Attorney", "Plaintiff Attorney",
          "Plaintiff", "Defendant", "Witness", "Juror"]
 OUTCOMES = ["Pending", "Guilty", "Not Guilty", "Dismissed", "Settled"]
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=None)
 # Allow the Angular dev server (localhost:4200) to call /api/* routes.
 CORS(app, resources={r"/api/*": {"origins": "http://localhost:4200"}})
 
@@ -455,6 +458,22 @@ def report():
         stats=dict(stats),
         outcomes=rows_to_dicts(outcomes),
     )
+
+
+# ---------------------------------------------------------------------
+# Frontend (deployment only): serve the built Angular app from backend/static
+# so the whole site is one URL. /api/* routes above take precedence.
+# ---------------------------------------------------------------------
+@app.get("/", defaults={"path": ""})
+@app.get("/<path:path>")
+def frontend(path):
+    if path.startswith("api/"):
+        return error("Not found", 404)
+    if path and os.path.isfile(os.path.join(STATIC_DIR, path)):
+        return send_from_directory(STATIC_DIR, path)   # JS, CSS, favicon
+    if os.path.isfile(os.path.join(STATIC_DIR, "index.html")):
+        return send_from_directory(STATIC_DIR, "index.html")  # /trials, /report
+    return "Frontend not built. In development, open http://localhost:4200.", 404
 
 
 if __name__ == "__main__":

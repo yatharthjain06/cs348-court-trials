@@ -2,7 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-const API = 'http://localhost:5001/api';
+// Local development: Angular runs on :4200 and Flask on :5001.
+// Deployed: Flask serves this app too, so the API is on the same server.
+const API = window.location.port === '4200' ? 'http://localhost:5001/api' : '/api';
 
 // ---- Types matching the JSON returned by backend/app.py ----
 

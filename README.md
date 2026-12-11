@@ -109,7 +109,7 @@ I kept SERIALIZABLE (SQLite's only level). Weaker levels would allow problems li
 
 **What AI assisted with:**
 - **Database design review:** I designed the tables myself (Person, Trial, Members, Cases, Court, then a Judge subtype) over several drafts. Claude reviewed each draft and pointed out problems and helped me made changed to the schema design. I revised the design myself.
-- **SQL:** I wrote `schema.sql` from my final design. However, Claude made a lot of refactors with comments to make a cleaner structure. Furthermore, Claude fully generated the sample data at the bottom. I proposed the indexes myself and Claude and Claude also suggested some changes and checked them with `EXPLAIN QUERY PLAN`.
+- **SQL:** I designed the tables, keys and constraints; Claude wrote the SQL for them in schema.sql from my design and generated the sample data. I added the Plaintiff Attorney role myself.
 - **Backend and frontend code:** I had some ideas for the endpoints in the Flask API in `app.py` (CRUD endpoints, lookups, report query builder, transaction helper). Claude refactored and generated a lot of the code to make the application more robust. Claudy fully generated the frontent for the Angular Trials and Report pages.
 - **Documentation:** Claude built the comments and refactored a good bit of code. Other than this part, it also wrote the README.md
 
