@@ -1,0 +1,21 @@
+main {
+  font-family: system-ui, sans-serif;
+  padding: 1.5rem;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.5rem;
+}
+
+nav a {
+  text-decoration: none;
+  color: #1a4f8b;
+}
+
+nav a.active {
+  font-weight: 700;
+}

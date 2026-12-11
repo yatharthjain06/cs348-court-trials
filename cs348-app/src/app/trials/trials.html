@@ -1,0 +1,160 @@
+<div class="header">
+  <h2>Trials</h2>
+  <button (click)="startAdd()" [disabled]="editing() !== null">+ Add trial</button>
+</div>
+
+@if (message(); as m) {
+  <p [class.error]="m.isError" [class.ok]="!m.isError">{{ m.text }}</p>
+}
+
+<!-- ===================== Add / edit form ===================== -->
+@if (editing() !== null && lookups(); as l) {
+  <form class="card" (ngSubmit)="save()">
+    <h3>{{ editing() === 'new' ? 'New trial' : 'Edit trial ' + editing() }}</h3>
+
+    <div class="grid">
+      <label>
+        Case
+        <select name="case_id" [(ngModel)]="form.case_id" required>
+          <option [ngValue]="null" disabled>Select a case</option>
+          @for (c of l.cases; track c.case_id) {
+            <option [ngValue]="c.case_id">{{ c.name }} ({{ c.type }})</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Judge
+        <select name="judge_id" [(ngModel)]="form.judge_id" required>
+          <option [ngValue]="null" disabled>Select a judge</option>
+          @for (j of l.judges; track j.person_id) {
+            <option [ngValue]="j.person_id">{{ j.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Court
+        <select name="court_id" [(ngModel)]="form.court_id" required>
+          <option [ngValue]="null" disabled>Select a court</option>
+          @for (c of l.courts; track c.court_id) {
+            <option [ngValue]="c.court_id">{{ c.building }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Outcome
+        <select name="outcome" [(ngModel)]="form.outcome">
+          @for (o of l.outcomes; track o) {
+            <option [ngValue]="o">{{ o }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Date
+        <input type="date" name="trial_date" [(ngModel)]="form.trial_date" required />
+      </label>
+
+      <label>
+        Start time
+        <input type="time" name="start_time" [(ngModel)]="form.start_time" required />
+      </label>
+
+      <label>
+        Duration (minutes)
+        <input type="number" name="duration_mins" min="1" [(ngModel)]="form.duration_mins" required />
+      </label>
+
+      <label class="wide">
+        Description
+        <input type="text" name="description" [(ngModel)]="form.description" placeholder="e.g. Jury trial" />
+      </label>
+    </div>
+
+    <!-- Participants = rows in the Members table -->
+    <h4>Participants ({{ form.members.length }})</h4>
+    @if (form.members.length) {
+      <table class="members">
+        @for (m of form.members; track m.person_id) {
+          <tr>
+            <td>{{ personName(m.person_id) }}</td>
+            <td>{{ m.role }}</td>
+            <td><button type="button" (click)="removeMember(m.person_id)">Remove</button></td>
+          </tr>
+        }
+      </table>
+    } @else {
+      <p class="muted">No participants yet.</p>
+    }
+
+    <div class="add-member">
+      <select name="newPerson" [(ngModel)]="newPersonId">
+        <option [ngValue]="null" disabled>Person</option>
+        @for (p of availablePeople(); track p.person_id) {
+          <option [ngValue]="p.person_id">{{ p.name }}</option>
+        }
+      </select>
+      <select name="newRole" [(ngModel)]="newRole">
+        <option value="" disabled>Role</option>
+        @for (r of l.roles; track r) {
+          <option [ngValue]="r">{{ r }}</option>
+        }
+      </select>
+      <button type="button" (click)="addMember()" [disabled]="newPersonId == null || !newRole">
+        Add participant
+      </button>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary">Save</button>
+      <button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+}
+
+<!-- ===================== Trials table ===================== -->
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Date</th>
+      <th>Time</th>
+      <th>Case</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Judge</th>
+      <th>Court</th>
+      <th>Min</th>
+      <th>Outcome</th>
+      <th>People</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (t of trials(); track t.trial_id) {
+      <tr [class.selected]="editing() === t.trial_id">
+        <td>{{ t.trial_id }}</td>
+        <td class="nowrap">{{ t.trial_date }}</td>
+        <td>{{ t.start_time }}</td>
+        <td>{{ t.case_name }}</td>
+        <td>{{ t.case_type }}</td>
+        <td>{{ t.description }}</td>
+        <td>{{ t.judge_name }}</td>
+        <td>{{ t.court_name }}</td>
+        <td>{{ t.duration_mins }}</td>
+        <td>{{ t.outcome }}</td>
+        <td>{{ t.member_count }}</td>
+        <td>
+          <div class="row-actions">
+            <button (click)="startEdit(t.trial_id)">Edit</button>
+            <button class="danger" (click)="remove(t)">Delete</button>
+          </div>
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="12" class="muted">No trials.</td></tr>
+    }
+  </tbody>
+</table>

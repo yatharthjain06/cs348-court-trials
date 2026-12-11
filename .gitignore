@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Python
+backend/venv/
+__pycache__/
+*.pyc
+
+# SQLite database files (rebuild with: sqlite3 court.db < schema.sql)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Angular / Node
+node_modules/
+cs348-app/.angular/
+cs348-app/dist/
+
+# Editors
+.idea/

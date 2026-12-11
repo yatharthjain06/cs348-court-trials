@@ -1,0 +1,185 @@
+<h2>Trial Report</h2>
+
+<!-- ===================== Filters ===================== -->
+@if (lookups(); as l) {
+  <form class="card" (ngSubmit)="run()">
+    <div class="grid">
+      <label>
+        From date
+        <input type="date" name="date_from" [(ngModel)]="filters.date_from" />
+      </label>
+      <label>
+        To date
+        <input type="date" name="date_to" [(ngModel)]="filters.date_to" />
+      </label>
+
+      <label>
+        Case
+        <select name="case_id" [(ngModel)]="filters.case_id">
+          <option [ngValue]="null">All cases</option>
+          @for (c of l.cases; track c.case_id) {
+            <option [ngValue]="c.case_id">{{ c.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Case type
+        <select name="case_type" [(ngModel)]="filters.case_type">
+          <option value="">All types</option>
+          @for (t of l.case_types; track t) {
+            <option [ngValue]="t">{{ t }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Judge
+        <select name="judge_id" [(ngModel)]="filters.judge_id">
+          <option [ngValue]="null">All judges</option>
+          @for (j of l.judges; track j.person_id) {
+            <option [ngValue]="j.person_id">{{ j.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Court
+        <select name="court_id" [(ngModel)]="filters.court_id">
+          <option [ngValue]="null">All courts</option>
+          @for (c of l.courts; track c.court_id) {
+            <option [ngValue]="c.court_id">{{ c.building }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Outcome
+        <select name="outcome" [(ngModel)]="filters.outcome">
+          <option value="">All outcomes</option>
+          @for (o of l.outcomes; track o) {
+            <option [ngValue]="o">{{ o }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Person involved
+        <select name="person_id" [(ngModel)]="filters.person_id">
+          <option [ngValue]="null">Anyone</option>
+          @for (p of l.participants; track p.person_id) {
+            <option [ngValue]="p.person_id">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Min minutes
+        <input type="number" name="min_mins" min="0" [(ngModel)]="filters.min_mins" />
+      </label>
+      <label>
+        Max minutes
+        <input type="number" name="max_mins" min="0" [(ngModel)]="filters.max_mins" />
+      </label>
+
+      <label class="wide">
+        Description contains
+        <input type="text" name="desc" [(ngModel)]="filters.desc" placeholder="e.g. jury" />
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary">Run report</button>
+      <button type="button" (click)="reset()">Reset filters</button>
+    </div>
+  </form>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<!-- ===================== Results ===================== -->
+@if (result(); as r) {
+  <div class="stats">
+    <div class="stat"><span>{{ r.stats.trial_count }}</span>Trials</div>
+    <div class="stat"><span>{{ r.stats.case_count }}</span>Cases</div>
+    <div class="stat"><span>{{ r.stats.avg_duration ?? '-' }}</span>Avg minutes</div>
+    <div class="stat"><span>{{ hours(r.stats.total_minutes) }}</span>Total hours</div>
+    <div class="stat"><span>{{ r.stats.avg_participants ?? '-' }}</span>Avg participants</div>
+    <div class="stat"><span>{{ r.stats.avg_witnesses ?? '-' }}</span>Avg witnesses</div>
+    <div class="stat"><span>{{ r.stats.jury_trials }}</span>Jury trials</div>
+  </div>
+
+  @if (r.outcomes.length) {
+    <p class="outcomes">
+      <strong>Outcomes:</strong>
+      @for (o of r.outcomes; track o.outcome) {
+        <span class="pill">{{ o.outcome }}: {{ o.count }}</span>
+      }
+    </p>
+  }
+
+  @if (r.trials.length) {
+    <button type="button" class="toggle-all" (click)="toggleAll()">
+      {{ allExpanded() ? 'Hide all participants' : 'Show all participants' }}
+    </button>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Case</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Judge</th>
+        <th>Court</th>
+        <th>Min</th>
+        <th>Outcome</th>
+        <th>People</th>
+        <th>Witnesses</th>
+        <th>Jurors</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of r.trials; track t.trial_id) {
+        <tr>
+          <td>{{ t.trial_id }}</td>
+          <td class="nowrap">{{ t.trial_date }}</td>
+          <td>{{ t.start_time }}</td>
+          <td>{{ t.case_name }}</td>
+          <td>{{ t.case_type }}</td>
+          <td>{{ t.description }}</td>
+          <td>{{ t.judge_name }}</td>
+          <td>{{ t.court_name }}</td>
+          <td>{{ t.duration_mins }}</td>
+          <td>{{ t.outcome }}</td>
+          <td class="nowrap">
+            {{ t.member_count }}
+            @if (t.member_count) {
+              <button type="button" class="link" (click)="toggle(t.trial_id)">
+                {{ isExpanded(t.trial_id) ? 'Hide' : 'Show' }}
+              </button>
+            }
+          </td>
+          <td>{{ t.witness_count }}</td>
+          <td>{{ t.juror_count }}</td>
+        </tr>
+        @if (isExpanded(t.trial_id)) {
+          <tr class="detail">
+            <td colspan="13">
+              <dl>
+                @for (g of byRole(t.members); track g.role) {
+                  <dt>{{ g.role }}</dt>
+                  <dd>{{ g.names }}</dd>
+                }
+              </dl>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="13" class="muted">No trials match these filters.</td></tr>
+      }
+    </tbody>
+  </table>
+}
