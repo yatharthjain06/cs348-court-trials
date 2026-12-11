@@ -110,7 +110,8 @@ I kept SERIALIZABLE (SQLite's only level). Weaker levels would allow problems li
 **What AI assisted with:**
 - **Database design review:** I designed the tables myself (Person, Trial, Members, Cases, Court, then a Judge subtype) over several drafts. Claude reviewed each draft and pointed out problems and helped me made changed to the schema design. I revised the design myself.
 - **SQL:** I designed the tables, keys and constraints; Claude wrote the SQL for them in schema.sql from my design and generated the sample data. I added the Plaintiff Attorney role myself.
-- **Backend and frontend code:** I had some ideas for the endpoints in the Flask API in `app.py` (CRUD endpoints, lookups, report query builder, transaction helper). Claude refactored and generated a lot of the code to make the application more robust. Claudy fully generated the frontent for the Angular Trials and Report pages.
+- **Backend and frontend code:** I had some ideas for the endpoints in the Flask API in `app.py` (CRUD endpoints, lookups, report query builder, transaction helper). Claude refactored and generated a lot of the code to make the application more robust. Claudy fully generated the frontent for the Angular Trials and Report pages. Claude proposed the indexes and checked them with `EXPLAIN QUERY PLAN`, made the transactions explicit (`transaction()` helper, BEGIN IMMEDIATE / DEFERRED, WAL mode), and wrote `concurrency_demo.py`. I reviewed which query each index supports
+- **Deployment:** Claude wrote the GCP setup script (`deploy/setup.sh`) and instructions. I created the VM and ran the deployment myself.
 - **Documentation:** Claude built the comments and refactored a good bit of code. Other than this part, it also wrote the README.md
 
 **How I verified and modified the output:**
@@ -118,19 +119,9 @@ I kept SERIALIZABLE (SQLite's only level). Weaker levels would allow problems li
 - Ran the backend and frontend locally and checked that the trials load from the database.
 - Caught a build error after an AI change (the template called functions missing from the component) and had it fixed.
 - Asked follow-up questions until I understood the code I present: how the report's WHERE clause is built, why the participants query is separate, where each query lives, and which frontend files matter.
-
-<!-- EDIT BEFORE SUBMITTING: keep only the lines below that you actually did, and add your own. -->
 - Tested add, edit and delete in the browser, and checked that the report changes after an edit (shown in my Stage 2 demo).
 - Rebuilt the database from `schema.sql` and tested constraints in the `sqlite3` shell (bad role, bad outcome, non-judge as judge, cascading delete).
 - Ran `EXPLAIN QUERY PLAN` myself to confirm the indexes are used.
-- Ran `concurrency_demo.py` and compared the behavior with the SQLite documentation on transactions and WAL (links below).
-
-**References used to verify:**
-- SQLite transactions: https://www.sqlite.org/lang_transaction.html
-- SQLite isolation and WAL: https://www.sqlite.org/isolation.html, https://www.sqlite.org/wal.html
-- `EXPLAIN QUERY PLAN`: https://www.sqlite.org/eqp.html
-- Python `sqlite3` (placeholders, `isolation_level`): https://docs.python.org/3/library/sqlite3.html
-- Flask: https://flask.palletsprojects.com/
 
 ## Known limitations
 - Lost update on concurrent edits of the same trial (see above).
